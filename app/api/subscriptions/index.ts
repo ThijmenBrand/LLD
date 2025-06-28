@@ -7,6 +7,7 @@ export const addSubscription = async (sub: Subscription) => {
         SELECT id FROM subscribers WHERE userId = ?
     `;
     const existing = await apiGet<{ id: number }>(checkQuery, [sub.userId]);
+    console.log(existing);
 
     if (existing.length > 0) {
         return updateSubscription(sub);
