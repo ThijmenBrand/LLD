@@ -1,10 +1,16 @@
 "use client"
 
-import { sendNotification, subscribeUser, unsubscribeUser } from "@/app/actions"
 import { getUser } from "@/app/actions/auth"
-import { Subscription } from "@/app/lib/types"
+import { addSubscription } from "@/app/api/subscriptions";
+import { Subscription } from "@/app/lib/types";
 import { urlBase64ToUint8Array } from "@/app/lib/util"
 import { useEffect, useState } from "react"
+
+export async function subscribeUser(sub: Subscription) {
+    console.log('Subscribing user:', sub.userId);
+    await addSubscription(sub);
+    return { success: true };
+}
 
 export default function PushNotificationManager({ children }: { children: React.ReactNode }) {
     const [isSupported, setIsSupported] = useState(true)
@@ -52,7 +58,7 @@ export default function PushNotificationManager({ children }: { children: React.
         const sub = await registration.pushManager.subscribe({
             userVisibleOnly: true,
             applicationServerKey: urlBase64ToUint8Array(
-                process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!
+                process.env.VAPID_PUBLIC_KEY!
             ),
         })
         setSubscription(sub)
