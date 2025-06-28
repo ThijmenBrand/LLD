@@ -4,9 +4,9 @@ import { apiGet, apiPost } from "../database";
 export const addSubscription = async (sub: Subscription) => {
     // check if userId is already added
     const checkQuery = `
-        SELECT id FROM subscribers WHERE userId = ? AND endpoint = ?
+        SELECT id FROM subscribers WHERE userId = ?
     `;
-    const existing = await apiGet<{ id: number }>(checkQuery, [sub.userId, sub.endpoint]);
+    const existing = await apiGet<{ id: number }>(checkQuery, [sub.userId]);
 
     if (existing.length > 0) {
         return updateSubscription(sub);
