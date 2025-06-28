@@ -1,0 +1,15 @@
+services:
+  app:
+    # local build
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "8080:80"
+    restart: unless-stopped
+    environment:
+      - NEXT_PUBLIC_VAPID_PUBLIC_KEY=BCpJXnNEl_uU3azYoEbgF5P8jbSpSKs0rd-HX9ubKmjNkUvl9y92Vnpim4IKFeVGGPqo3bpr1Y4vOVxo6Utdlp8
+      - VAPID_PRIVATE_KEY=wnHSWyo44PJycymDxkCXZim4PW8D4GLGLEY78KDeaIc
+      - NEXT_PUBLIC_AUTH_CODE=12345
+      - SESSION_SECRET=vwnOTBtM6+uhcr7m/XhHmgYed80fZKKakWrnnGeGgaI=
+      - USERS=Thijmen:12345,Szandra:54321
