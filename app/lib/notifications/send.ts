@@ -1,13 +1,13 @@
 import webpush from 'web-push';
 import { getSubscriptions } from "@/app/api/subscriptions";
 
-webpush.setVapidDetails(
-    'mailto:thijmen@ik.nu',
-    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
-    process.env.VAPID_PRIVATE_KEY!
-)
-
 export async function sendNotificationToUser(userId: string, payload: { title: string, body: string }) {
+    webpush.setVapidDetails(
+        'mailto:thijmen@ik.nu',
+        process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
+        process.env.VAPID_PRIVATE_KEY!
+    )
+
     const subscriptions = await getSubscriptions();
     if (!subscriptions || subscriptions.length === 0) {
         throw new Error("No subscriptions found");
