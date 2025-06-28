@@ -2,15 +2,10 @@
 
 import webpush from 'web-push'
 import { addSubscription, getSubscriptions, removeSubscription } from './api/subscriptions'
+import { Subscription } from './lib/types';
 
-webpush.setVapidDetails(
-    'mailto:thijmen@ik.nu',
-    process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
-    process.env.VAPID_PRIVATE_KEY!
-)
-
-export async function subscribeUser(sub: webpush.PushSubscription) {
-    console.log('Subscribing user:', sub);
+export async function subscribeUser(sub: Subscription) {
+    console.log('Subscribing user:', sub.userId);
     await addSubscription(sub);
     return { success: true };
 }
@@ -25,7 +20,7 @@ export async function unsubscribeUser(sub: webpush.PushSubscription | null) {
 }
 
 export async function sendNotification(message: string) {
-    const subscriptions: webpush.PushSubscription[] = await getSubscriptions();
+    const subscriptions: Subscription[] = await getSubscriptions();
     if (!subscriptions.length) {
         throw new Error('No subscriptions available');
     }

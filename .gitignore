@@ -9,6 +9,7 @@
 .env
 .npmrc
 <3.db
+docker-compose.yml
 
 # testing
 /coverage

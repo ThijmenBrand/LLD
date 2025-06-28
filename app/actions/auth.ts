@@ -1,6 +1,7 @@
 "use server";
 
-import { createSession } from "../lib/session";
+import { cookies } from "next/headers";
+import { createSession, decrypt } from "../lib/session";
 
 export async function authenticate(code: string, clientId: string): Promise<boolean> {
     const users = process.env.USERS?.split(',').map(user => {
@@ -21,4 +22,22 @@ export async function authenticate(code: string, clientId: string): Promise<bool
     console.log(`User ${user.name} authenticated with clientId ${clientId}`);
     await createSession(user.name);
     return Promise.resolve(true);
+}
+
+export async function getUser(): Promise<string | null> {
+    const cookieStore = await cookies();
+    const session = cookieStore.get('session')?.value;
+
+    if (!session) {
+        console.error("No session found");
+        return null;
+    }
+
+    const user = await decrypt(session) as { userId: string } | null;
+    if (!user) {
+        console.error("Failed to decrypt session");
+        return null;
+    }
+
+    return user.userId;
 }

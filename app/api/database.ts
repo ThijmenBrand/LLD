@@ -15,9 +15,9 @@ export const db = new sqlite3.Database(
     }
 );
 
-export const apiGet = async <T>(query: string): Promise<T[]> => {
+export const apiGet = async <T>(query: string, values: (string | number | null)[] = []): Promise<T[]> => {
     return await new Promise((resolve, reject) => {
-        db.all(query, (err: Error, row: T[]) => {
+        db.all(query, values, (err: Error, row: T[]) => {
             if (err) {
                 console.error(err);
                 return reject(err);

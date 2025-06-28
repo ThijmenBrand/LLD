@@ -1,30 +1,37 @@
-import { SVGProps } from "react";
-
-export type IconSvgProps = SVGProps<SVGSVGElement> & {
-  size?: number;
-};
-
 export type Message = {
   id: number;
   message: string;
   createdAt: string; // ISO date string
-}
+};
+
+export type DbSubscription = {
+  id?: number;
+  userId: string;
+  endpoint: string;
+  expirationTime: number | null;
+  keys: string; // JSON string in DB
+};
+
+export type SubscriptionKeys = {
+  p256dh: string;
+  auth: string;
+};
 
 export type Subscription = {
-  id: number;
-  endpoint: string,
-  expirationTime: number | null,
-  keys: string
+  id?: number;
+  userId: string;
+  endpoint: string;
+  expirationTime: number | null;
+  keys: SubscriptionKeys;
 };
 
 export type Session = {
   userId: string;
   expiresAt: string; // ISO date string
-}
+};
 
 export type User = {
   id: number;
   name: string;
   token: string;
-}
-
+};
