@@ -1,15 +1,19 @@
 "use client"
 
 import { getUser } from "@/app/actions/auth"
-import { addSubscription } from "@/app/api/subscriptions";
-import { Subscription } from "@/app/lib/types";
 import { urlBase64ToUint8Array } from "@/app/lib/util"
 import { useEffect, useState } from "react"
 
-export async function subscribeUser(sub: Subscription) {
-    console.log('Subscribing user:', sub.userId);
-    await addSubscription(sub);
-    return { success: true };
+export async function subscribeUser(sub: any) {
+    const response = await fetch('/api/subscriptions', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ subscription: sub }),
+    });
+    if (!response.ok) {
+        throw new Error('Failed to subscribe user');
+    }
+    return await response.json();
 }
 
 export default function PushNotificationManager({ children }: { children: React.ReactNode }) {
@@ -58,7 +62,7 @@ export default function PushNotificationManager({ children }: { children: React.
         const sub = await registration.pushManager.subscribe({
             userVisibleOnly: true,
             applicationServerKey: urlBase64ToUint8Array(
-                process.env.VAPID_PUBLIC_KEY!
+                process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!
             ),
         })
         setSubscription(sub)
