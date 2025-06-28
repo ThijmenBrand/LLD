@@ -1,106 +1,184 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Image } from "@heroui/react";
+import { Button, Card, CardBody, Image, Input } from "@heroui/react";
+import { getTimeUntilNextMeeting } from '../lib/clock';
+import { getUser } from '../actions/auth';
 
 export default function HomePage() {
-  const [time, setTime] = useState<Date>(new Date());
-  const [mounted, setMounted] = useState<boolean>(false);
+  const [message, setMessage] = React.useState<string>('');
+  const [sending, setSending] = React.useState<boolean>(false);
+  const [latestMessage, setLatestMessage] = React.useState<string>("");
+  const [getMessage, setGetMessage] = useState(false);
 
   useEffect(() => {
-    setMounted(true);
-    const interval = setInterval(() => {
-      setTime(new Date());
-    }, 1000);
-    return () => clearInterval(interval);
+    if ('serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', (event) => {
+        if (event.data && event.data.type === 'REFRESH_PAGE') {
+          setGetMessage(true);
+        }
+      });
+    }
   }, []);
 
-  const dateWeSeeEachOther = new Date('2025-07-21:09:00:00'); // Example date, change as needed
+  const handleSend = async () => {
+    if (!message.trim()) return; // Prevent sending empty messages
 
-  const formattedTime = useMemo<{ weeks: number, days: number, hours: number, minutes: number, seconds: number }>(() => {
-    if (!mounted) {
-      return {
-        weeks: 0, days: 0, hours: 0, minutes: 0, seconds: 0
-      };
+    setSending(true);
+
+    const userId = await getUser();
+    if (!userId) {
+      console.error("User not authenticated");
+      setSending(false);
+      return;
     }
 
-    // Safari does not support 'YYYY-MM-DD:HH:mm:ss' format, so use 'T' as separator
-    // and ensure the date string is in ISO 8601 format
-    const safariSafeDate = new Date('2025-07-21T09:00:00');
-    const targetDate = isNaN(safariSafeDate.getTime()) ? dateWeSeeEachOther : safariSafeDate;
-    const timeDifference = targetDate.getTime() - time.getTime();
+    try {
+      await fetch('/api/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sender: userId,
+          message,
+        }),
+      });
+      setMessage(''); // Clear input after sending
 
-    const totalSeconds = Math.max(0, Math.floor(timeDifference / 1000));
-    const weeks = Math.floor(totalSeconds / (7 * 24 * 60 * 60));
-    const days = Math.floor((totalSeconds % (7 * 24 * 60 * 60)) / (24 * 60 * 60));
-    const hours = Math.floor((totalSeconds % (24 * 60 * 60)) / (60 * 60));
-    const minutes = Math.floor((totalSeconds % (60 * 60)) / 60);
-    const seconds = totalSeconds % 60;
+      //send notification
+      await fetch('/api/notifications', {
+        method: "POST",
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          sender: userId,
+          message: message,
+        })
+      })
 
-    return {
-      weeks: weeks >= 0 ? weeks : 0,
-      days: days >= 0 ? days : 0,
-      hours: hours >= 0 ? hours : 0,
-      minutes: minutes >= 0 ? minutes : 0,
-      seconds: seconds >= 0 ? seconds : 0
-    };
-  }, [time, mounted]);
+    } catch (error) {
+      console.error("Failed to send message:", error);
+      alert("Failed to send message. Please try again.");
+    } finally {
+      setSending(false);
+    }
 
-  const together = useMemo(() => {
-    return dateWeSeeEachOther.getTime() <= time.getTime();
-  }, [dateWeSeeEachOther, time]);
+    console.log("Sending message:", message, "from user:", userId);
+  }
 
-  const randomMessageEveryDay = useMemo(() => {
-    const messages = [
-      "Love you Nyuszi 🐰",
-      "I love you!",
-      "We can do this!",
-    ];
+  const getLatestMessageForOpositeUser = async () => {
+    const userId = await getUser();
+    if (!userId) {
+      console.error("User not authenticated");
+      return;
+    }
 
-    const today = new Date().toISOString().split('T')[0]; // Get today's date in YYYY-MM-DD format
-    const messageIndex = new Date(today).getDate() % messages.length; // Use the day of the month to select a message
-    return messages[messageIndex];
-  }, []);
+    try {
+      const response = await fetch('/api/messages');
+      if (!response.ok) {
+        throw new Error("Failed to fetch messages");
+      }
 
-  const Conditional = ({ showWhen, children }: { showWhen: boolean, children: React.ReactNode }) => {
-    return showWhen ? <>{children}</> : null;
-  };
+      const messages = await response.json();
+      const latestMessage = messages.find((msg: any) => msg.sender !== userId);
+      setLatestMessage(latestMessage ? latestMessage.message : "No messages found");
+    } catch (error) {
+      console.error("Error fetching latest message:", error);
+      setLatestMessage("Error fetching message");
+    }
+  }
+
+  useEffect(() => {
+    // Fetch the latest message from the opposite user when the component mounts
+    getLatestMessageForOpositeUser();
+  }, [getMessage]);
+
+  const meeting = {
+    name: "Hungary!",
+    date: new Date('2025-07-21T09:00:00'),
+  }
+
+  const formatted = meeting.date.toLocaleDateString('en-US', {
+    day: 'numeric',
+    month: 'short',
+  });
+
+  const displayTimeUntil = useMemo(() => {
+    const time = getTimeUntilNextMeeting(new Date(), meeting.date);
+    const appendS = (value: number, text: string) => {
+      return value === 1 ? text : `${text}s`;
+    }
+    if (time.weeks > 0) {
+      return `${time.weeks} ${appendS(time.weeks, 'week')} and ${time.days} ${appendS(time.days, 'day')}`;
+    }
+
+    if (time.days > 0) {
+      return `${time.days} ${appendS(time.days, 'day')} and ${time.hours} ${appendS(time.hours, 'hour')}`;
+    }
+
+    if (time.hours > 0) {
+      return `${time.hours} ${appendS(time.hours, 'hour')} and ${time.minutes} ${appendS(time.minutes, 'minute')}`;
+    }
+
+    if (time.minutes > 0) {
+      return `${time.minutes} ${appendS(time.minutes, 'minute')} and ${time.seconds} ${appendS(time.seconds, 'second')}`;
+    }
+
+    return `${time.seconds} ${appendS(time.seconds, 'second')}`;
+  }, [meeting.date]);
 
   return (
-    <main>
-      <div className='flex flex-col items-center justify-center text-center mt-8'>
+    <main className='relative h-lvh p-5 flex flex-col'>
+
+      {/* Header section */}
+      <div className="flex justify-center mb-8 w-full max-w-md relative">
         <Image
-          alt="HeroUI hero Image"
-          src="./kissing_cat.gif"
-          width={300}
+          src="/szandra-pf.jpeg"
+          alt="Szandra"
+          className="rounded-full w-24 h-24 object-cover"
+          width={96}
+          height={96}
         />
-
-
-        <span className='flex flex-col items-center justify-center mt-4'>
-          <h1 className='text-6xl'>❤️</h1>
-          <h2 className='text-2xl'>{randomMessageEveryDay}</h2>
-        </span>
-
-        <Conditional showWhen={together}>
-          <span className='flex flex-col items-center justify-center mt-4'>
-            <h1 className='text-2xl'>🎉</h1>
-            <h2 className='text-2xl'>We are together!</h2>
-          </span>
-        </Conditional>
-
-        <Conditional showWhen={!together}>
-          <span className='flex flex-col items-center justify-center mt-4'>
-            <h1 className='text-lg'>Time until we see each other</h1>
-            <span className='flex flex-row items-center justify-center gap-4 mt-2'>
-              <span className='flex flex-col'><div className='p-2 bg-gray-500 rounded-lg text-white'>{formattedTime.weeks}</div><p className='font-semibold mr-1'>weeks</p></span>
-              <span className='flex flex-col'><div className='p-2 bg-gray-500 rounded-lg text-white'>{formattedTime.days}</div><p className='font-semibold mr-1'>days</p></span>
-              <span className='flex flex-col'><div className='p-2 bg-gray-500 rounded-lg text-white'>{formattedTime.hours}</div><p className='font-semibold mr-1'>hours</p></span>
-              <span className='flex flex-col'><div className='p-2 bg-gray-500 rounded-lg text-white'>{formattedTime.minutes}</div><p className='font-semibold mr-1'>minutes</p></span>
-              <span className='flex flex-col'><div className='p-2 bg-gray-500 rounded-lg text-white'>{formattedTime.seconds}</div><p className='font-semibold mr-1'>seconds</p></span>
-            </span>
-          </span>
-        </Conditional>
       </div>
+
+      {/* Coming up */}
+      <div>
+        <h1 className='font-semibold mb-4'>Next big thing!</h1>
+        <Card shadow='none' radius='sm' className='mb-4 w-full max-w-md border border-gray-200 dark:border-gray-700'>
+          <CardBody className='flex flex-col'>
+            <p className='text-gray-500 mb-2'><span className='text-fuchsia-500 font-semibold'>on {formatted}</span> ✈️ {displayTimeUntil} </p>
+            <p className='font-normal'>{meeting.name}</p>
+          </CardBody>
+        </Card>
+      </div >
+
+      <div className='flex flex-col items-center justify-center text-center mt-8'>
+        <p className='text-xs text-gray-500 mb-4'>personal message ❤️</p>
+        <h2 className='text-violet-500'>{latestMessage}</h2>
+      </div>
+
+      {/* Keyboard-aware input bar for better PWA/mobile UX */}
+      <div className="fixed inset-x-0 bottom-0 flex justify-center z-50">
+        <div className="w-full max-w-md p-4 bg-white dark:bg-gray-800 flex flex-row items-center gap-2">
+          <Input
+            placeholder="Enter your message here"
+            className="flex-1 h-10"
+            inputMode="text"
+            style={{ fontSize: '16px' }} // Prevents iOS zoom on input focus
+            value={message}
+            onChange={(e) => setMessage(e.target.value)}
+            disabled={sending}
+          />
+          <Button
+            className="h-10 px-4 min-w-0 w-auto"
+            onPress={handleSend}
+            disabled={sending || !message.trim()}>Send</Button>
+        </div>
+      </div>
+
+      {/* <div className='absolute bottom-0 bg-white dark:bg-gray-800 flex'>
+        <Input placeholder="Enter your message here" className='mr-4' />
+        <Button>Send</Button>
+      </div> */}
+
       {/* <div className='flex flex-col items-center justify-center text-center'>
         <h1 className='text-2xl'>❤️</h1>
         <h2>I love you!</h2>
@@ -132,6 +210,6 @@ export default function HomePage() {
           </Button>
         </div>
       </div> */}
-    </main>
+    </main >
   );
 }

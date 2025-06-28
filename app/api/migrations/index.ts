@@ -9,6 +9,7 @@ export const migrate = async () => {
             `
             CREATE TABLE IF NOT EXISTS subscribers (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                userId TEXT NOT NULL,
                 endpoint TEXT NOT NULL,
                 expirationTime BIGINT,
                 keys TEXT
@@ -25,6 +26,7 @@ export const migrate = async () => {
             `
             CREATE TABLE IF NOT EXISTS messages (
                 id INTEGER PRIMARY KEY AUTOINCREMENT,
+                sender TEXT NOT NULL,
                 message TEXT NOT NULL,
                 createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
             );
