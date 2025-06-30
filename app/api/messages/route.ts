@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { addMessage, getMessages } from ".";
 
 export async function POST(req: NextRequest): Promise<NextResponse<unknown>> {
+    console.log("test123");
     const { sender, message } = await req.json();
     if (!sender || !message) {
         return new NextResponse("Sender and message are required", { status: 400 });
