@@ -14,9 +14,6 @@ export async function POST(req: NextRequest): Promise<NextResponse<unknown>> {
     }
 
     const sendTo = subscriptions.filter(sub => sub.userId !== sender);
-    if (sendTo.length === 0) {
-        return new NextResponse("No subscriptions found for other users", { status: 404 });
-    }
 
     for (const sub of sendTo) {
         await sendNotificationToUser(sub.userId, {

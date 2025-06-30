@@ -1,8 +1,16 @@
+"server only"
+
 import path from "path";
 import sqlite3 from "sqlite3";
 import { migrate } from "./migrations";
+import { existsSync, mkdirSync } from "fs";
 
-const dbPath = path.join(process.cwd(), "<3.db");
+const dataDir = path.join(process.cwd(), "data");
+if (!existsSync(dataDir)) {
+    mkdirSync(dataDir, { recursive: true });
+}
+
+const dbPath = path.join(process.cwd(), "data", "<3.db");
 
 export const db = new sqlite3.Database(
     dbPath,

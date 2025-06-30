@@ -46,7 +46,7 @@ export default function HomePage() {
 
       //send notification
       await fetch('/api/notifications', {
-        method: "POST",
+        method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           sender: userId,

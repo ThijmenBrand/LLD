@@ -4,7 +4,7 @@ import { getSubscriptions } from "@/app/api/subscriptions";
 export async function sendNotificationToUser(userId: string, payload: { title: string, body: string }) {
     webpush.setVapidDetails(
         'mailto:thijmen@ik.nu',
-        process.env.VAPID_PUBLIC_KEY!,
+        process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
         process.env.VAPID_PRIVATE_KEY!
     )
 
