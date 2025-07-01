@@ -1,5 +1,5 @@
 import 'server-only';
-import { SignJWT, jwtVerify } from 'jose'
+import { JWTPayload, SignJWT, jwtVerify } from 'jose'
 import { cookies } from 'next/headers'
 
 
@@ -28,14 +28,14 @@ export async function createSession(userId: string) {
     })
 }
 
-export async function decrypt(session: string | undefined = '') {
+export async function decrypt(session: string | undefined = ''): Promise<void | JWTPayload> {
     try {
         const { payload } = await jwtVerify(session, encodedKey, {
             algorithms: ['HS256'],
         })
         return payload
     } catch (error) {
-        console.log('Failed to verify session')
+        return;
     }
 }
 

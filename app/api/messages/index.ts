@@ -27,9 +27,6 @@ export const getMessages = async () => {
                 console.error("Error fetching messages:", err.message);
                 reject(err);
             } else {
-                console.log("hello!");
-                console.log(rows);
-
                 resolve(rows);
             }
         });

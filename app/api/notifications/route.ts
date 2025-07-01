@@ -16,7 +16,7 @@ export async function POST(req: NextRequest): Promise<NextResponse<unknown>> {
     const sendTo = subscriptions.filter(sub => sub.userId !== sender);
 
     for (const sub of sendTo) {
-        await sendNotificationToUser(sub.userId, {
+        await sendNotificationToUser(sub, {
             title: `New message from ${sender}`,
             body: message,
         });

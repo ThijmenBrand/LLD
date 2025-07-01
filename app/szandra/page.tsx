@@ -60,8 +60,6 @@ export default function HomePage() {
     } finally {
       setSending(false);
     }
-
-    console.log("Sending message:", message, "from user:", userId);
   }
 
   const getLatestMessageForOpositeUser = async () => {
