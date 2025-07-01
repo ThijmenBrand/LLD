@@ -1,26 +1,18 @@
 import webpush from 'web-push';
-import { getSubscriptions } from "@/app/api/subscriptions";
+import { getSubscriptionByUserId, getSubscriptions } from "@/app/api/subscriptions";
+import { Subscription } from '../types';
 
-export async function sendNotificationToUser(userId: string, payload: { title: string, body: string }) {
+export async function sendNotificationToUser(subscription: Subscription, payload: { title: string, body: string }) {
     webpush.setVapidDetails(
         'mailto:thijmen@ik.nu',
         process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
         process.env.VAPID_PRIVATE_KEY!
     )
 
-    const subscriptions = await getSubscriptions();
-    if (!subscriptions || subscriptions.length === 0) {
-        throw new Error("No subscriptions found");
-    }
-
-    const userSubscriptions = subscriptions.filter(sub => sub.userId === userId).map(sub => ({
-        endpoint: sub.endpoint,
-        expirationTime: sub.expirationTime,
-        keys: sub.keys,
-    }));
-
-    if (userSubscriptions.length === 0) {
-        throw new Error(`No subscriptions found for user ${userId}`);
+    const sub = {
+        endpoint: subscription.endpoint,
+        expirationTime: subscription.expirationTime,
+        keys: subscription.keys,
     }
 
     const notificationPayload = JSON.stringify({
@@ -28,12 +20,11 @@ export async function sendNotificationToUser(userId: string, payload: { title: s
         body: payload.body,
     });
 
-    for (const sub of userSubscriptions) {
-        try {
-            console.log(`sending notification to ${userId}`);
-            await webpush.sendNotification(sub, notificationPayload);
-        } catch (error) {
-            console.error(`Failed to send notification to user ${userId}:`, error);
-        }
+    try {
+        console.log(`sending notification to ${subscription.userId} with payload:`, notificationPayload);
+        await webpush.sendNotification(sub, notificationPayload);
+    } catch (error) {
+        console.error(`Failed to send notification to user ${subscription.userId}:`, error);
     }
+
 };

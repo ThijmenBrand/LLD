@@ -7,7 +7,6 @@ export const addSubscription = async (sub: Subscription) => {
         SELECT id FROM subscribers WHERE userId = ?
     `;
     const existing = await apiGet<{ id: number }>(checkQuery, [sub.userId]);
-    console.log(existing);
 
     if (existing.length > 0) {
         return updateSubscription(sub);
@@ -59,4 +58,17 @@ export const getSubscriptions = async (): Promise<Subscription[]> => {
         expirationTime: x.expirationTime,
         keys: JSON.parse(x.keys),
     }));
+};
+
+export const getSubscriptionByUserId = async (userId: string): Promise<Subscription | null> => {
+    const query = `SELECT * FROM subscribers WHERE userId = ?`;
+    const result = await apiGet<DbSubscription>(query, [userId]);
+    if (result.length === 0) return null;
+    const sub = result[0];
+    return {
+        userId: sub.userId,
+        endpoint: sub.endpoint,
+        expirationTime: sub.expirationTime,
+        keys: JSON.parse(sub.keys),
+    };
 };
