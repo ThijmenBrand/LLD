@@ -1,3 +1,5 @@
+import { siteConfig } from "@/config/site";
+
 export class Api {
     private baseUrl: string;
 
@@ -8,14 +10,10 @@ export class Api {
             return;
         }
 
-        if (process.env.NEXT_PUBLIC_API_BASE_URL) {
-            const envUrl = process.env.NEXT_PUBLIC_API_BASE_URL;
-            this.baseUrl = envUrl.endsWith('/') ? envUrl : `${envUrl}/`;
 
-            return;
-        }
+        const envUrl = siteConfig.baseUrl;
+        this.baseUrl = envUrl.endsWith('/') ? envUrl : `${envUrl}/`;
 
-        throw new Error("Base URL is not defined. Please provide a base URL or set NEXT_PUBLIC_API_BASE_URL in your environment variables.");
     }
 
     public async post<T, R>(endpoint: string, data: T): Promise<R> {
