@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getSubscriptions } from "../subscriptions";
-import { sendNotificationToUser } from "@/app/lib/notifications/send";
+import { getSubscriptions, removeSubscription } from "../subscriptions";
+import { sendNotificationToUser } from "./sendNotification";
 
 export async function POST(req: NextRequest): Promise<NextResponse<unknown>> {
     const { sender, message } = await req.json();
@@ -15,6 +15,8 @@ export async function POST(req: NextRequest): Promise<NextResponse<unknown>> {
 
     const sendTo = subscriptions.filter(sub => sub.userId !== sender);
 
+    console.log(`Sending notification to ${sendTo.length} users`);
+
     for (const sub of sendTo) {
         await sendNotificationToUser(sub, {
             title: `New message from ${sender}`,
@@ -23,4 +25,19 @@ export async function POST(req: NextRequest): Promise<NextResponse<unknown>> {
     }
 
     return NextResponse.json({ success: true }, { status: 201 });
+}
+
+export async function DELETE(req: NextRequest): Promise<NextResponse<unknown>> {
+    const { endpoint } = await req.json();
+    if (!endpoint) {
+        return new NextResponse("Endpoint is required", { status: 400 });
+    }
+
+    try {
+        await removeSubscription(endpoint);
+        return NextResponse.json({ success: true }, { status: 200 });
+    } catch (error) {
+        console.error("Error removing subscription:", error);
+        return new NextResponse("Internal Server Error", { status: 500 });
+    }
 }

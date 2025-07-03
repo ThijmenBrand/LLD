@@ -48,6 +48,20 @@ export class Api {
 
         return response.json() as Promise<R>;
     }
+
+    public async delete<T>(endpoint: string, options?: { body?: T }): Promise<void> {
+        const response = await fetch(`${this.baseUrl}${endpoint}`, {
+            method: 'DELETE',
+            headers: {
+                'Content-Type': 'application/json',
+            },
+            body: options?.body ? JSON.stringify(options.body) : undefined,
+        });
+
+        if (!response.ok) {
+            throw new Error(`HTTP error! status: ${response.status}`);
+        }
+    }
 }
 
 export default new Api();
