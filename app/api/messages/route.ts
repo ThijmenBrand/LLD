@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { addMessage, getMessages } from ".";
+import { addMessage, getLatestMessagesFromAllUsers } from ".";
 
 export async function POST(req: NextRequest): Promise<NextResponse<unknown>> {
     const { sender, message } = await req.json();
@@ -18,7 +18,7 @@ export async function POST(req: NextRequest): Promise<NextResponse<unknown>> {
 
 export async function GET(): Promise<NextResponse<unknown>> {
     try {
-        const messages = await getMessages();
+        const messages = await getLatestMessagesFromAllUsers();
         return NextResponse.json(messages, { status: 200 });
     } catch (error) {
         console.error("Error fetching messages:", error);
