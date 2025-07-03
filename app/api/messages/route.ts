@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { addMessage, getAllMessages, getLatestMessagesFromAllUsers } from ".";
+import { addMessage, getLatestMessagesFromAllUsers } from ".";
 
 export async function POST(req: NextRequest): Promise<NextResponse<unknown>> {
     const { sender, message } = await req.json();

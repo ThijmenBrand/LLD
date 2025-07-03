@@ -10,11 +10,15 @@ export const addMessage = async (sender: string, message: string) => {
     `;
     const values = [sender, encryptedMessage];
 
-    return db.run(query, values, (err) => {
-        if (err) {
-            console.error("Error adding message:", err.message);
-            throw err;
-        }
+    return new Promise((resolve, reject) => {
+        db.run(query, values, (err) => {
+            if (err) {
+                console.error("Error adding message:", err.message);
+                return reject(err);
+            }
+
+            return resolve({});
+        });
     });
 };
 
@@ -28,14 +32,15 @@ export const getAllMessages = async () => {
         db.all<Message>(query, [], (err, rows) => {
             if (err) {
                 console.error("Error fetching messages:", err.message);
-                reject(err);
-            } else {
-                const decryptedRows = rows.map(row => ({
-                    ...row,
-                    message: decrypt(row.message)
-                }))
-                resolve(decryptedRows);
+                return reject(err);
             }
+
+            const decryptedRows = rows.map(row => ({
+                ...row,
+                message: decrypt(row.message)
+            }))
+            return resolve(decryptedRows);
+
         });
     });
 };
@@ -57,14 +62,15 @@ export const getLatestMessagesFromAllUsers = async () => {
         db.all<Message>(query, (err, rows) => {
             if (err) {
                 console.error("Error fetching latest messages:", err.message);
-                reject(err);
-            } else {
-                const decryptedRows = rows.map(row => ({
-                    ...row,
-                    message: decrypt(row.message)
-                }))
-                resolve(decryptedRows);
+                return reject(err);
             }
+
+            const decryptedRows = rows.map(row => ({
+                ...row,
+                message: decrypt(row.message)
+            }))
+            resolve(decryptedRows);
+
         });
     });
 }

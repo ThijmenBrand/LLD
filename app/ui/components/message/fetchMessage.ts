@@ -16,8 +16,6 @@ export async function getLastMessages(): Promise<Message[] | null> {
         return null;
     }
 
-    console.log(messages);
-
     const myMessage = messages.find(message => message.sender === userId);
     const oppositeUserMessage = messages.find(message => message.sender !== userId);
     const lastMessages = [myMessage, oppositeUserMessage].filter(Boolean) as Message[];
