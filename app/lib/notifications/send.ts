@@ -1,5 +1,4 @@
 import webpush from 'web-push';
-import { getSubscriptionByUserId, getSubscriptions } from "@/app/api/subscriptions";
 import { Subscription } from '../types';
 
 export async function sendNotificationToUser(subscription: Subscription, payload: { title: string, body: string }) {

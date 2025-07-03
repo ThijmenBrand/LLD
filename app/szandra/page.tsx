@@ -5,6 +5,7 @@ import { Button, Image, Input } from "@heroui/react";
 import { getUser } from '../actions/auth';
 import ComingUp from '../ui/components/comingUp';
 import ShowMessage from '../ui/components/message/showMessage';
+import TextInput from '../ui/components/input';
 
 export default function HomePage() {
   const [message, setMessage] = React.useState<string>('');
@@ -70,23 +71,8 @@ export default function HomePage() {
 
       <ShowMessage />
 
-      {/* Keyboard-aware input bar for better PWA/mobile UX */}
-      <div className="fixed inset-x-0 bottom-0 flex justify-center z-50">
-        <div className="w-full max-w-md p-4 bg-white dark:bg-gray-800 flex flex-row items-center gap-2">
-          <Input
-            placeholder="Enter your message here"
-            className="flex-1 h-10"
-            inputMode="text"
-            style={{ fontSize: '16px' }} // Prevents iOS zoom on input focus
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            disabled={sending}
-          />
-          <Button
-            className="h-10 px-4 min-w-0 w-auto"
-            onPress={handleSend}
-            disabled={sending || !message.trim()}>Send</Button>
-        </div>
+      <div className="fixed inset-x-0 bottom-5 flex justify-center z-50">
+        <TextInput onPress={handleSend} disabled={sending} />
       </div>
     </main >
   );
