@@ -1,6 +1,7 @@
+"use server";
+
+import { Subscription } from '@/app/lib/types';
 import webpush from 'web-push';
-import { getSubscriptionByUserId, getSubscriptions } from "@/app/api/subscriptions";
-import { Subscription } from '../types';
 
 export async function sendNotificationToUser(subscription: Subscription, payload: { title: string, body: string }) {
     webpush.setVapidDetails(
@@ -8,6 +9,8 @@ export async function sendNotificationToUser(subscription: Subscription, payload
         process.env.NEXT_PUBLIC_VAPID_PUBLIC_KEY!,
         process.env.VAPID_PRIVATE_KEY!
     )
+
+    console.log(`Sending notification to user ${subscription.userId} with endpoint: ${subscription.endpoint}`);
 
     const sub = {
         endpoint: subscription.endpoint,
@@ -26,5 +29,4 @@ export async function sendNotificationToUser(subscription: Subscription, payload
     } catch (error) {
         console.error(`Failed to send notification to user ${subscription.userId}:`, error);
     }
-
 };

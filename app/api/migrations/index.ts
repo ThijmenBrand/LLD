@@ -12,7 +12,8 @@ export const migrate = async () => {
                 userId TEXT NOT NULL,
                 endpoint TEXT NOT NULL,
                 expirationTime BIGINT,
-                keys TEXT
+                keys TEXT,
+                UNIQUE(userId, endpoint)
             );
             `, (err: Error) => {
             if (err) {
@@ -25,10 +26,10 @@ export const migrate = async () => {
         db.run(
             `
             CREATE TABLE IF NOT EXISTS messages (
-                id INTEGER PRIMARY KEY AUTOINCREMENT,
-                sender TEXT NOT NULL,
-                message TEXT NOT NULL,
-                createdAt TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            sender TEXT NOT NULL,
+            message TEXT NOT NULL,
+            createdAt TIMESTAMP DEFAULT (datetime('now', 'localtime', '+2 hours'))
             );
             `, (err: Error) => {
             if (err) {

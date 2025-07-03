@@ -1,5 +1,6 @@
 export type Message = {
   id: number;
+  sender: string; // User ID of the sender
   message: string;
   createdAt: string; // ISO date string
 };

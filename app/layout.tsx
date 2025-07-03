@@ -6,6 +6,8 @@ import { Providers } from "./providers";
 
 import { siteConfig } from "@/config/site";
 import { fontSans } from "@/config/fonts";
+import { MessageEventProvider } from "./providers/MessageEventProvider";
+import { AuthProvider } from "./providers/authProvider";
 
 export const metadata: Metadata = {
   title: {
@@ -39,9 +41,13 @@ export default function RootLayout({
           fontSans.variable,
         )}
       >
-        <Providers themeProps={{ attribute: "class", defaultTheme: "light" }}>
-          {children}
-        </Providers>
+        <AuthProvider>
+          <Providers themeProps={{ attribute: "class", defaultTheme: "light" }}>
+            <MessageEventProvider>
+              {children}
+            </MessageEventProvider>
+          </Providers>
+        </AuthProvider>
       </body>
     </html>
   );
