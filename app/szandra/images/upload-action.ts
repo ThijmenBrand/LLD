@@ -1,7 +1,7 @@
 "use server"
 
 import { dbQuery } from "@/app/lib/database";
-import { s3 } from "@/app/lib/s3";
+import { s3InternalConfig } from "@/app/lib/s3";
 import { PutObjectAclCommandOutput, PutObjectCommand } from "@aws-sdk/client-s3";
 
 export async function uploadFile(formData: FormData) {
@@ -32,7 +32,7 @@ async function uploadToS3(file: File, key: string): Promise<PutObjectAclCommandO
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
 
-    return s3.send(new PutObjectCommand({
+    return s3InternalConfig.send(new PutObjectCommand({
         Bucket: process.env.GARAGE_BUCKET_NAME!,
         Key: key,
         Body: buffer,
