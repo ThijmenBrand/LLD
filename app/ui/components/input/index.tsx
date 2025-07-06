@@ -38,7 +38,7 @@ export default function TextInput({ onPress, disabled, onImageUpload, onChange, 
                 {/* Text input */}
                 <input
                     className="flex-1 bg-transparent outline-none text-lg text-black placeholder:text-gray-400"
-                    placeholder="Write your answer"
+                    placeholder="Type something..."
                     value={value}
                     onChange={e => onChange(e.target.value)}
                     disabled={disabled}
