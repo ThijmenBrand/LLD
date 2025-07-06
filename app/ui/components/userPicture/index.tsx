@@ -1,7 +1,7 @@
 "use client";
 
 import { Story } from "@/app/lib/types";
-import { getLatestFileUrlForUserBeforeMaxAge } from "@/app/szandra/images/fetch-action";
+import { getLatestFileUrlOtherUserBeforeMaxAge } from "@/app/szandra/images/fetch-action";
 import { Image, Modal, ModalContent, ModalHeader, useDisclosure } from "@heroui/react";
 import { useEffect, useState } from "react";
 
@@ -54,7 +54,7 @@ export default function UserPicture({ userId }: { userId: string }) {
     }
 
     const handleFetchStories = async () => {
-        const result = await getLatestFileUrlForUserBeforeMaxAge(userId, maxStoryAge); // 24 hours in seconds
+        const result = await getLatestFileUrlOtherUserBeforeMaxAge(userId, maxStoryAge); // 24 hours in seconds
         if (result.length > 0) {
             setUrl(result);
             cacheStories(result);
@@ -74,14 +74,13 @@ export default function UserPicture({ userId }: { userId: string }) {
 
     const handleCacheStories = () => {
         const cachedStories = getFromCache();
-        console.log(`Cached stories for user ${userId}:`, cachedStories);
         if (cachedStories) {
-            cachedStories.filter(story => {
+            const validStories = cachedStories.filter(story => {
                 const storyDate = new Date(story.createdAt);
                 const now = new Date();
                 return now.getTime() - storyDate.getTime() < maxStoryAge;
             });
-            setUrl(cachedStories);
+            setUrl(validStories);
         }
     }
 
