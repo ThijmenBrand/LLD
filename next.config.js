@@ -38,7 +38,12 @@ const nextConfig = {
                 ],
             },
         ]
-
+    },
+    experimental: {
+        serverActions: {
+            allowedOrigins: ['localhost:3000', '*.thijmenbrand.nl'],
+            bodySizeLimit: '3mb',
+        }
     }
 };
 

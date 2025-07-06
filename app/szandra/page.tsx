@@ -1,13 +1,14 @@
 'use client';
 
 import React from 'react';
-import { Image } from "@heroui/react";
 import ComingUp from '../ui/components/comingUp';
 import ShowMessage from '../ui/components/message/showMessage';
 import TextInput from '../ui/components/input';
 import sendMessage from '../ui/components/message/sendmessage';
 import { useMessageEvent } from '../providers/MessageEventProvider';
 import { useAuth } from '../providers/authProvider';
+import { uploadFile } from './images/upload-action';
+import UserPicture from '../ui/components/userPicture';
 
 export default function HomePage() {
   const [message, setMessage] = React.useState<string>('');
@@ -27,19 +28,24 @@ export default function HomePage() {
     setRefreshFlag(true); // Trigger a refresh to show the new message
   }
 
-  return (
-    <main className='relative h-lvh p-5 flex flex-col min-h-screen'>
 
+  const handleImageUpload = async (file: File) => {
+    const formData = new FormData();
+    formData.append("image", file);
+    formData.append("userId", userId || "");
+
+    uploadFile(formData);
+
+    setRefreshFlag(true); // Trigger a refresh to show the new image message
+  }
+
+  return (
+    <main className="relative p-5 flex flex-col min-h-screen overflow-x-hidden">
       <div className='flex-1 overflow-y-auto'>
         {/* Header section */}
+
         <div className="flex justify-center mb-8 w-full max-w-md relative">
-          <Image
-            src={userId?.toLowerCase() + "-pf.jpeg"}
-            alt="Szandra"
-            className="rounded-full w-24 h-24 object-cover"
-            width={96}
-            height={96}
-          />
+          <UserPicture userId={userId!} />
         </div>
 
         {/* Coming up */}
@@ -48,7 +54,7 @@ export default function HomePage() {
         <ShowMessage />
       </div>
 
-      <TextInput value={message} onPress={handleSend} onChange={setMessage} disabled={sending} />
+      <TextInput value={message} onPress={handleSend} onImageUpload={handleImageUpload} onChange={setMessage} disabled={sending} />
     </main >
   );
 }

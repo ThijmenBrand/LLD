@@ -1,6 +1,6 @@
-import { getTimeUntilNextMeeting } from "@/app/lib/clock";
 import { Card, CardBody } from "@heroui/card"
 import { useMemo } from "react";
+import { getTimeUntilNextMeeting } from "./time-convert";
 
 export default function ComingUp() {
     const meeting = {
