@@ -1,6 +1,6 @@
 import { getUser } from "@/app/actions/auth";
-import api from "@/app/lib/api";
 import { Message } from "@/app/lib/types";
+import { getLatestMessagesFromAllUsers } from "@/app/szandra/messages/get-messages-action";
 
 export async function getLastMessages(): Promise<Message[] | null> {
     const userId = await getUser();
@@ -10,7 +10,7 @@ export async function getLastMessages(): Promise<Message[] | null> {
     }
 
     // Fetch messages from the API
-    const messages = await api.get<Message[]>('/messages');
+    const messages = await getLatestMessagesFromAllUsers();
     if (!messages) {
         console.error("Failed to fetch messages");
         return null;

@@ -36,3 +36,16 @@ export type User = {
   name: string;
   token: string;
 };
+
+export type Image = {
+  id: number;
+  userId: string;
+  imageKey: string; // Key to access the image in storage
+  createdAt: string; // ISO date string
+};
+
+export type Story = {
+  id: number; // Unique identifier for the story
+  url: string; // URL to the image
+  createdAt: string; // ISO date string
+};

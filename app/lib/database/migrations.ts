@@ -1,8 +1,10 @@
-'use server'
+"use server";
 
-import { db } from "../database";
+import { db } from ".";
 
 export const migrate = async () => {
+    console.log("------------ Starting migrations ------------");
+
     let errors = 0;
     db.serialize(() => {
         db.run(
@@ -20,8 +22,7 @@ export const migrate = async () => {
                 console.error(err.message);
                 errors++;
             }
-        }
-        );
+        });
 
         db.run(
             `
@@ -36,8 +37,23 @@ export const migrate = async () => {
                 console.error(err.message);
                 errors++;
             }
-        }
-        )
+        });
+
+        db.run(
+            `
+            CREATE TABLE IF NOT EXISTS images (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                userId TEXT NOT NULL,
+                imageKey TEXT NOT NULL,
+                createdAt TIMESTAMP DEFAULT (datetime('now', 'localtime', '+2 hours')),
+                UNIQUE(userId, imageKey, createdAt)
+            );
+            `, (err: Error) => {
+            if (err) {
+                console.error(err.message);
+                errors++;
+            }
+        });
     });
 
     console.log("------------ Migrations finished ------------");

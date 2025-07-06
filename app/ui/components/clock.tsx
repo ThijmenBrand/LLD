@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { Conditional } from "./conditional"
-import { getTimeUntilNextMeeting } from "@/app/lib/clock";
+import { getTimeUntilNextMeeting } from "./comingUp/time-convert";
 
 export function Clock() {
     const [time, setTime] = useState<Date>(new Date());

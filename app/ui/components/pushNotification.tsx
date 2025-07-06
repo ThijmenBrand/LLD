@@ -1,8 +1,8 @@
 "use client"
 
-import api from "@/app/lib/api"
 import { urlBase64ToUint8Array } from "@/app/lib/util"
 import { useAuth } from "@/app/providers/authProvider"
+import { addSubscription } from "@/app/szandra/subscriptions";
 import { useEffect, useState } from "react"
 
 
@@ -16,15 +16,7 @@ export default function PushNotificationManager({ children }: { children: React.
         const serializedSub = JSON.parse(JSON.stringify(sub));
         serializedSub["userId"] = userId;
 
-        const response = await api.post('/subscriptions', {
-            subscription: serializedSub,
-        });
-
-        if (!response) {
-            throw new Error('Failed to subscribe user');
-        }
-
-        return response;
+        await addSubscription(serializedSub);
     }
 
     async function subscribeToPush() {

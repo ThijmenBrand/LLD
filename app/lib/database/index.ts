@@ -2,8 +2,8 @@
 
 import path from "path";
 import sqlite3 from "sqlite3";
-import { migrate } from "./migrations";
 import { existsSync, mkdirSync } from "fs";
+import { migrate } from "./migrations";
 
 const dataDir = path.join(process.cwd(), "data");
 if (!existsSync(dataDir)) {
@@ -23,7 +23,7 @@ export const db = new sqlite3.Database(
     }
 );
 
-export const apiGet = async <T>(query: string, values: (string | number | null)[] = []): Promise<T[]> => {
+export const dbQuery = async <T = void>(query: string, values: (string | number | null)[] = []): Promise<T[]> => {
     return await new Promise((resolve, reject) => {
         db.all(query, values, (err: Error, row: T[]) => {
             if (err) {
@@ -36,16 +36,4 @@ export const apiGet = async <T>(query: string, values: (string | number | null)[
     });
 };
 
-export const apiPost = async (query: string, values: (string | number | null)[]) => {
-    return await new Promise((resolve, reject) => {
-        db.run(query, values, function (err) {
-            if (err) {
-                console.log(err);
-                reject(err);
-            }
-            resolve(null);
-        });
-    });
-};
-
-await migrate();
+await migrate()
