@@ -3,6 +3,7 @@
 import { dbQuery } from "@/app/lib/database";
 import { s3InternalConfig } from "@/app/lib/s3";
 import { PutObjectAclCommandOutput, PutObjectCommand } from "@aws-sdk/client-s3";
+import { sendMessageNotification } from "../notifications";
 
 export async function uploadFile(formData: FormData) {
     const file = formData.get("image") as File;
@@ -22,6 +23,8 @@ export async function uploadFile(formData: FormData) {
     }
 
     await insertFileRecord(userId, key);
+
+    sendMessageNotification(userId, `${userId} posted a picture! ❤️`)
 }
 
 function getS3Key(fileName: string): string {
