@@ -1,4 +1,5 @@
 export function setThemeColor(color: string) {
+    console.log(`Setting theme color to: ${color}`);
     let meta = document.querySelector('meta[name="theme-color"]');
     if (!meta) {
         meta = document.createElement('meta');

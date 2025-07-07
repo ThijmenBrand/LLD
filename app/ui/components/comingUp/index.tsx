@@ -13,39 +13,26 @@ export default function ComingUp() {
         month: 'short',
     });
 
-    const displayTimeUntil = useMemo(() => {
-        const time = getTimeUntilNextMeeting(new Date(), meeting.date);
-        const appendS = (value: number, text: string) => {
-            return value === 1 ? text : `${text}s`;
-        }
-        if (time.weeks > 0) {
-            return `${time.weeks} ${appendS(time.weeks, 'week')} and ${time.days} ${appendS(time.days, 'day')}`;
-        }
-
-        if (time.days > 0) {
-            return `${time.days} ${appendS(time.days, 'day')} and ${time.hours} ${appendS(time.hours, 'hour')}`;
-        }
-
-        if (time.hours > 0) {
-            return `${time.hours} ${appendS(time.hours, 'hour')} and ${time.minutes} ${appendS(time.minutes, 'minute')}`;
-        }
-
-        if (time.minutes > 0) {
-            return `${time.minutes} ${appendS(time.minutes, 'minute')} and ${time.seconds} ${appendS(time.seconds, 'second')}`;
-        }
-
-        return `${time.seconds} ${appendS(time.seconds, 'second')}`;
+    // Calculate days left
+    const daysLeft = useMemo(() => {
+        const now = new Date();
+        const diff = meeting.date.getTime() - now.getTime();
+        return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
     }, [meeting.date]);
 
     return (
-        <div>
-            <h1 className='font-semibold mb-4'>Next big thing!</h1>
-            <Card shadow='none' radius='sm' className='mb-4 w-full max-w-md border border-gray-200 dark:border-gray-700'>
-                <CardBody className='flex flex-col'>
-                    <p className='text-gray-500 mb-2'><span className='text-fuchsia-500 font-semibold'>on {formatted}</span> ✈️ {displayTimeUntil} </p>
-                    <p className='font-normal'>{meeting.name}</p>
-                </CardBody>
-            </Card>
+        <div className="flex justify-center w-full mt-4">
+            <div className="z-10 flex items-center bg-white rounded-2xl shadow-md px-8 py-6 w-full max-w-2xl">
+                {/* Days left */}
+                <div className="flex flex-col items-center justify-center mr-8">
+                    <span className="text-4xl font-bold text-fuchsia-500 leading-none">{daysLeft}</span>
+                    <span className="text-gray-400 text-sm font-semibold mt-1">days left</span>
+                </div>
+                {/* Event name */}
+                <div className="flex-1 flex items-center">
+                    <span className="text-xl font-semibold text-gray-700">{meeting.name}</span>
+                </div>
+            </div>
         </div >
     )
 }

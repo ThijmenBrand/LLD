@@ -68,9 +68,11 @@ export default function ShowMessage() {
     }, []);
 
     return (
-        <div className='flex flex-col items-center justify-center text-center mt-8' >
-            <p className='text-xs text-gray-500 mb-4'>personal message ❤️</p>
-            <div className="flex flex-col gap-4 w-full max-w-md p-4">
+        <div className='flex flex-col items-center justify-center text-center mt-8 w-full'>
+            <p className='text-base text-gray-700 mb-4 font-medium flex items-center gap-2 justify-center'>
+                Recent messages <span className="text-lg">♡</span>
+            </p>
+            <div className="flex flex-col gap-6 w-full max-w-2xl px-2">
                 {latestMessages && latestMessages.length === 0 && (
                     <p className="text-gray-500 text-sm">No messages yet. Send me something!</p>
                 )}
@@ -80,18 +82,22 @@ export default function ShowMessage() {
                     return (
                         <div
                             key={msg.id || idx}
-                            className={`flex ${isCurrentUser ? "justify-end" : "justify-start"}`}
+                            className={`flex ${isCurrentUser ? "justify-end" : "justify-start"} w-full`}
                         >
-                            <Card
-                                shadow="none"
-                                className={`w-fit max-w-xs border border-gray-200 ${isCurrentUser ? "bg-violet-50" : ""
-                                    }`}
-                            >
-                                <CardBody>
-                                    <p className="text-xs">{isCurrentUser ? "You" : msg.sender} {formatDate(msg.createdAt)}</p>
-                                    <h2 className="text-violet-500">{msg.message}</h2>
-                                </CardBody>
-                            </Card>
+                            <div className={`
+                            flex flex-col items-start
+                            ${isCurrentUser
+                                    ? "bg-pink-50 rounded-xl rounded-tr-3xl ml-12"
+                                    : "bg-cyan-50 rounded-xl rounded-tl-3xl mr-12"}
+                            px-6 py-4 max-w-[70%]
+                        `}>
+                                <span className="text-xs text-gray-400 mb-1">
+                                    {isCurrentUser ? "You sent" : `${msg.sender} sent`} {formatDate(msg.createdAt)}
+                                </span>
+                                <span className="text-lg font-bold" style={{ color: "#e600b7" }}>
+                                    {msg.message}
+                                </span>
+                            </div>
                         </div>
                     );
                 })}
