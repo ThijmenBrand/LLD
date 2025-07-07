@@ -21,9 +21,9 @@ export default function UserPicture() {
         allStories.filter(story => story.userId === userId);
 
     // Helper: does user have a story?
-    const hasStory = (userId: string) => {
+    const hasStory = (userId: string) =>
         getUserStories(userId).length > 0;
-    }
+
 
     const handleImageClick = (event: React.MouseEvent<HTMLDivElement>) => {
         if (!currentStories) return;
@@ -176,9 +176,9 @@ export default function UserPicture() {
             <div className="relative z-10 flex flex-col items-center w-full pt-2">
                 <h1 className="text-3xl font-semibold mb-4 text-center">Thijmen & Szandra</h1>
                 <div className="flex items-center justify-center w-full max-w-xs mb-2 mt-2 relative">
-                    <span onClick={() => handleOpen(allUsers[0].userId)}>
+                    <span role="button" onClick={() => handleOpen(allUsers[0]?.userId)}>
                         <div
-                            className={`h-24 w-24 rounded-full flex items-center justify-center ${allStories.filter(x => x.userId != allUsers[0]?.userId).length > 0 ? "bg-pink-500" : ""}`}
+                            className={`h-24 w-24 rounded-full flex items-center justify-center ${hasStory(allUsers[0]?.userId) ? "bg-pink-500" : ""}`}
                         >
                             <Image
                                 src="thijmen-pf.jpeg"
@@ -200,9 +200,9 @@ export default function UserPicture() {
                         </div>
                         <span className="text-pink-400 text-xs mt-1">1000km</span>
                     </div>
-                    <span onClick={() => handleOpen(allUsers[1].userId)}>
+                    <span role="button" onClick={() => handleOpen(allUsers[1]?.userId)}>
                         <div
-                            className={`h-24 w-24 rounded-full flex items-center justify-center ${allStories.filter(x => x.userId != allUsers[1]?.userId).length > 0 ? "bg-pink-500" : ""}`}
+                            className={`h-24 w-24 rounded-full flex items-center justify-center ${hasStory(allUsers[1]?.userId) ? "bg-pink-500" : ""}`}
                         >
                             <Image
                                 src="szandra-pf.jpeg"
