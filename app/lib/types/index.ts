@@ -46,6 +46,7 @@ export type Image = {
 
 export type Story = {
   id: number; // Unique identifier for the story
+  userId: string; // User ID of the story owner
   url: string; // URL to the image
   createdAt: string; // ISO date string
 };

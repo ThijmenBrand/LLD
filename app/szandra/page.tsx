@@ -51,10 +51,9 @@ export default function HomePage() {
     <main className="relative p-5 flex flex-col min-h-screen overflow-x-hidden">
       <div className='flex-1 overflow-y-auto'>
         {/* Header section */}
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full h-[260px] bg-cyan-100 rounded-b-[30px] z-0" />
 
-        <div className="flex justify-center mb-8 w-full max-w-md relative">
-          <UserPicture userId={userId!} />
-        </div>
+        <UserPicture />
 
         {/* Coming up */}
         <ComingUp />

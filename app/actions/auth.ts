@@ -41,3 +41,17 @@ export async function getUser(): Promise<string | null> {
 
     return user.userId;
 }
+
+export async function getAllUsers(): Promise<string[]> {
+    const users = process.env.USERS?.split(',').map(user => {
+        const [name] = user.split(':');
+        return name;
+    });
+
+    if (!users) {
+        console.error("No users configured");
+        return [];
+    }
+
+    return users;
+}
