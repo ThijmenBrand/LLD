@@ -34,6 +34,7 @@ export default function TextInput({ onPress, disabled, onImageUpload, onChange, 
 
     const handleSend = () => {
         if (preview && selectedFile && onImageUpload) {
+            setThemeColor("#ffffff"); // Reset theme color to white after sending image
             onImageUpload(selectedFile);
             setPreview(null);
             setSelectedFile(null);
