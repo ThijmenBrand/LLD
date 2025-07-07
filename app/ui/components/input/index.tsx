@@ -37,6 +37,7 @@ export default function TextInput({ onPress, disabled, onImageUpload, onChange, 
             onImageUpload(selectedFile);
             setPreview(null);
             setSelectedFile(null);
+            setThemeColor("#ffffff"); // Reset theme color to white after sending image
         } else {
             onPress(value);
         }
