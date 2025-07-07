@@ -9,6 +9,7 @@ import { useMessageEvent } from '../providers/MessageEventProvider';
 import { useAuth } from '../providers/authProvider';
 import { uploadFile } from './images/upload-action';
 import UserPicture from '../ui/components/userPicture';
+import { compressImage } from './images/compression';
 
 export default function HomePage() {
   const [message, setMessage] = React.useState<string>('');
@@ -31,7 +32,10 @@ export default function HomePage() {
 
   const handleImageUpload = async (file: File) => {
     const formData = new FormData();
-    formData.append("image", file);
+
+    const compressedFile = await compressImage(file);
+
+    formData.append("image", compressedFile);
     formData.append("userId", userId || "");
 
     uploadFile(formData);
