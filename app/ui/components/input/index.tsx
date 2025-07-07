@@ -7,12 +7,12 @@ interface TextInputProps {
     onChange: (value: string) => void;
     onPress: (message: string) => void;
     onImageUpload?: (file: File) => void;
-    confomation?: string | null;
+    confirmation?: string | null;
     onConfirmationClear?: (value: string | null) => void // Optional callback to clear confirmation
     disabled?: boolean;
 }
 
-export default function TextInput({ onPress, disabled, onImageUpload, onChange, value, confomation, onConfirmationClear }: TextInputProps) {
+export default function TextInput({ onPress, disabled, onImageUpload, onChange, value, confirmation, onConfirmationClear }: TextInputProps) {
     const fileInputRef = useRef<HTMLInputElement>(null);
     const [preview, setPreview] = useState<string | null>(null);
     const [selectedFile, setSelectedFile] = useState<File | null>(null);
@@ -43,6 +43,10 @@ export default function TextInput({ onPress, disabled, onImageUpload, onChange, 
     }
 
     const handleRemovePreview = () => {
+        if (preview) {
+            URL.revokeObjectURL(preview); // Free up memory
+        }
+
         setPreview(null);
         setSelectedFile(null);
         if (fileInputRef.current) {
@@ -51,7 +55,7 @@ export default function TextInput({ onPress, disabled, onImageUpload, onChange, 
     }
 
     useEffect(() => {
-        if (confomation) {
+        if (confirmation) {
             setSent(true);
             setTimeout(() => {
                 setSent(false);
@@ -60,7 +64,7 @@ export default function TextInput({ onPress, disabled, onImageUpload, onChange, 
                 }
             }, 2000); // Clear confirmation after 2 seconds
         }
-    }, [confomation]);
+    }, [confirmation]);
 
     return (
         <div className="max-w-2xl mx-auto w-full p-3 pb-6">
@@ -80,7 +84,7 @@ export default function TextInput({ onPress, disabled, onImageUpload, onChange, 
             {sent && (
                 <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50">
                     <div className="text-fuchsia-500 px-6 py-2 animate-slide-up-fade">
-                        {confomation}
+                        {confirmation}
                     </div>
                 </div>
             )}

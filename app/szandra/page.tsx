@@ -68,7 +68,7 @@ export default function HomePage() {
         onImageUpload={handleImageUpload}
         onChange={setMessage}
         disabled={sending}
-        confomation={confirmation}
+        confirmation={confirmation}
         onConfirmationClear={setConfirmation} />
     </main >
   );
