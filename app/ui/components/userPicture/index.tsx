@@ -4,6 +4,7 @@ import { Story } from "@/app/lib/types";
 import { getLatestFileUrlOtherUserBeforeMaxAge } from "@/app/szandra/images/fetch-action";
 import { Image, Modal, ModalContent, ModalHeader, useDisclosure } from "@heroui/react";
 import { useEffect, useState } from "react";
+import { setThemeColor } from "../../utils/theme";
 
 export default function UserPicture({ userId }: { userId: string }) {
     const [stories, setUrl] = useState<Story[]>([]);
@@ -22,7 +23,7 @@ export default function UserPicture({ userId }: { userId: string }) {
                 setIsLoading(true);
             } else {
                 setCurrentIndex(0); // Loop back to the first image
-                onOpenChange();
+                handleClose(); // Close the modal if at the end
             }
         } else {
             if (currentIndex > 0) {
@@ -35,6 +36,7 @@ export default function UserPicture({ userId }: { userId: string }) {
     const handleClose = () => {
         setCurrentIndex(0);
         onOpenChange();
+        setThemeColor("#ffffff"); // Set theme color to white when closing the story
     }
 
     const handleOpen = () => {
@@ -42,6 +44,7 @@ export default function UserPicture({ userId }: { userId: string }) {
             setCurrentIndex(0);
             setIsLoading(true);
             onOpen();
+            setThemeColor("#000000"); // Set theme color to black when opening the story
         }
     }
 
@@ -92,10 +95,35 @@ export default function UserPicture({ userId }: { userId: string }) {
 
     return (
         <>
-            <Modal isOpen={isOpen} onOpenChange={handleClose} size="full" className="bg-black">
+            <Modal
+                isOpen={isOpen}
+                onOpenChange={handleClose}
+                size="full"
+                className="bg-black"
+                motionProps={{
+                    variants: {
+                        enter: {
+                            y: 0,
+                            opacity: 1,
+                            transition: {
+                                duration: 0.3,
+                                ease: "easeOut",
+                            },
+                        },
+                        exit: {
+                            y: -20,
+                            opacity: 0,
+                            transition: {
+                                duration: 0.2,
+                                ease: "easeIn",
+                            },
+                        },
+                    },
+                }}
+            >
                 <ModalContent className="w-screen h-screen flex items-center justify-center bg-black">
                     <ModalHeader className="text-white w-full flex flex-col items-center">
-                        <h1 className="text-2xl font-bold mb-4">Story</h1>
+                        <h1 className="text-2xl font-bold mb-4 m-0">Story</h1>
                         <div className="flex items-center justify-between w-full h-8 rounded-lg overflow-hidden">
                             {stories?.map((_, index) => (
                                 <div
@@ -118,7 +146,7 @@ export default function UserPicture({ userId }: { userId: string }) {
                             <Image
                                 src={stories[currentIndex].url}
                                 alt="Story"
-                                className="w-full h-full object-cover"
+                                className="h-[80vh] max-w-full object-contain mx-auto"
                                 isLoading={isLoading}
                                 onLoad={() => setIsLoading(false)}
                             />

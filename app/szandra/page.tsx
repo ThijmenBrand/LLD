@@ -1,6 +1,5 @@
 'use client';
 
-import React from 'react';
 import ComingUp from '../ui/components/comingUp';
 import ShowMessage from '../ui/components/message/showMessage';
 import TextInput from '../ui/components/input';
@@ -10,10 +9,12 @@ import { useAuth } from '../providers/authProvider';
 import { uploadFile } from './images/upload-action';
 import UserPicture from '../ui/components/userPicture';
 import { compressImage } from './images/compression';
+import { useState } from 'react';
 
 export default function HomePage() {
-  const [message, setMessage] = React.useState<string>('');
-  const [sending, setSending] = React.useState<boolean>(false);
+  const [message, setMessage] = useState<string>('');
+  const [sending, setSending] = useState<boolean>(false);
+  const [confirmation, setConfirmation] = useState<string | null>(null);
   const { setRefreshFlag } = useMessageEvent();
   const { userId } = useAuth();
 
@@ -23,6 +24,8 @@ export default function HomePage() {
     setSending(true);
 
     await sendMessage(message);
+
+    setConfirmation('Message sent!'); // Set confirmation message
 
     setMessage(''); // Clear the input after sending
     setSending(false);
@@ -40,6 +43,7 @@ export default function HomePage() {
 
     uploadFile(formData);
 
+    setConfirmation('Image sent!'); // Set confirmation message for image upload
     setRefreshFlag(true); // Trigger a refresh to show the new image message
   }
 
@@ -58,7 +62,14 @@ export default function HomePage() {
         <ShowMessage />
       </div>
 
-      <TextInput value={message} onPress={handleSend} onImageUpload={handleImageUpload} onChange={setMessage} disabled={sending} />
+      <TextInput
+        value={message}
+        onPress={handleSend}
+        onImageUpload={handleImageUpload}
+        onChange={setMessage}
+        disabled={sending}
+        confomation={confirmation}
+        onConfirmationClear={setConfirmation} />
     </main >
   );
 }
