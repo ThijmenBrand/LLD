@@ -48,7 +48,7 @@ export default function UserPicture() {
     const handleClose = () => {
         setCurrentIndex(0);
         onOpenChange();
-        setThemeColor("#ffffff"); // Set theme color to white when closing the story
+        setThemeColor("rgb(207, 250, 254)"); // Set theme color to white when closing the story
     }
 
     const handleOpen = (userId: string) => {
