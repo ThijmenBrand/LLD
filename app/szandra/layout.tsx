@@ -1,15 +1,40 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import PushNotificationManager from "../ui/components/pushNotification";
 import { useAuth } from "../providers/authProvider";
+import { motion } from 'framer-motion';
+import { useRouter } from "next/navigation";
 
 export default function SzandraLayout({
     children,
 }: {
     children: React.ReactNode;
 }) {
+    const router = useRouter();
+    const [isNavigating, setIsNavigating] = useState<boolean>(false);
+    const [isLoaded, setIsLoaded] = useState<boolean>(false);
     const { loading } = useAuth();
+
+    React.useEffect(() => {
+        router.prefetch('/games');
+
+        setIsLoaded(true);
+    }, []);
+
+    const handleDragEnd = (event: any, info: any) => {
+        if (loading) return;
+
+        const swipeThreshold = -100; // Minimum distance to trigger page change
+
+        if (info.offset.x < swipeThreshold) {
+            setIsNavigating(true);
+
+            setTimeout(() => {
+                router.push('/games');
+            }, 150);
+        }
+    }
 
     if (loading) {
         return (
@@ -30,7 +55,28 @@ export default function SzandraLayout({
 
     return (
         <PushNotificationManager>
-            {children}
+            <motion.main
+                key="szandra-page"
+                className="relative flex flex-col min-h-screen overflow-hidden"
+                drag="x"
+                dragConstraints={{ left: 0, right: 0 }}
+                dragElastic={0.1}
+                onDragEnd={handleDragEnd}
+                initial={{ x: isLoaded ? 0 : '-100%' }}
+                animate={{
+                    x: isNavigating ? '-100%' : 0,
+                    opacity: isNavigating ? 0.7 : 1
+                }}
+                exit={{ x: '-100%', opacity: 0 }}
+                transition={{
+                    type: "spring",
+                    stiffness: 300,
+                    damping: 30,
+                    duration: 0.3
+                }}
+            >
+                {children}
+            </motion.main>
         </PushNotificationManager>
     )
 }
