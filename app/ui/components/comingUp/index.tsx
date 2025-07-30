@@ -4,8 +4,8 @@ import { getTimeUntilNextMeeting } from "./time-convert";
 
 export default function ComingUp() {
     const meeting = {
-        name: "Hungary!",
-        date: new Date('2025-07-21T09:00:00'),
+        name: "Reunited in the Netherlands!!",
+        date: new Date('2025-08-10T16:00:00'),
     }
 
     const formatted = meeting.date.toLocaleDateString('en-US', {

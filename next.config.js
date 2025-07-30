@@ -43,7 +43,8 @@ const nextConfig = {
         serverActions: {
             allowedOrigins: ['localhost:3000', '*.thijmenbrand.nl'],
             bodySizeLimit: '3mb',
-        }
+        },
+        // reactCompiler: true, // Enable React Compiler for experimental features
     }
 };
 
