@@ -1,58 +1,38 @@
 'use client';
 
-import { useState, useEffect } from "react";
+import { useState, useTransition } from "react";
 import { Button } from "@heroui/button";
 import { Card, CardBody, CardHeader } from "@heroui/card";
-import { fetchEvents, deleteEvent } from "@/app/lib/events";
+import { deleteEvent } from "@/app/actions/events";
 import type { Event } from "@/app/lib/types";
 
 interface EventListProps {
+    events: Event[];
     onRefresh?: () => void;
 }
 
-export default function EventList({ onRefresh }: EventListProps) {
-    const [events, setEvents] = useState<Event[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+export default function EventList({ events, onRefresh }: EventListProps) {
     const [deletingId, setDeletingId] = useState<number | null>(null);
-
-    const loadEvents = async () => {
-        try {
-            setLoading(true);
-            const eventsData = await fetchEvents();
-            setEvents(eventsData);
-            setError(null);
-        } catch (err) {
-            setError('Failed to load events');
-            console.error('Error loading events:', err);
-        } finally {
-            setLoading(false);
-        }
-    };
-
-    useEffect(() => {
-        loadEvents();
-    }, []);
+    const [isPending, startTransition] = useTransition();
 
     const handleDelete = async (eventId: number) => {
         if (!confirm('Are you sure you want to delete this event?')) {
             return;
         }
 
-        try {
-            setDeletingId(eventId);
-            await deleteEvent(eventId);
-            await loadEvents(); // Reload the list
-            onRefresh?.();
-        } catch (err) {
-            console.error('Error deleting event:', err);
-            alert('Failed to delete event');
-        } finally {
-            setDeletingId(null);
-        }
-    };
-
-    const formatDate = (dateString: string) => {
+        startTransition(async () => {
+            try {
+                setDeletingId(eventId);
+                await deleteEvent(eventId);
+                onRefresh?.();
+            } catch (err) {
+                console.error('Error deleting event:', err);
+                alert('Failed to delete event');
+            } finally {
+                setDeletingId(null);
+            }
+        });
+    }; const formatDate = (dateString: string) => {
         const date = new Date(dateString);
         return date.toLocaleDateString('en-US', {
             weekday: 'short',
@@ -78,42 +58,16 @@ export default function EventList({ onRefresh }: EventListProps) {
         return new Date(dateString) < new Date();
     };
 
-    if (loading) {
-        return (
-            <Card className="max-w-4xl mx-auto">
-                <CardBody>
-                    <div className="text-center py-8">
-                        <span className="text-gray-500">Loading events...</span>
-                    </div>
-                </CardBody>
-            </Card>
-        );
-    }
-
-    if (error) {
-        return (
-            <Card className="max-w-4xl mx-auto">
-                <CardBody>
-                    <div className="text-center py-8">
-                        <span className="text-red-500">{error}</span>
-                        <Button
-                            variant="ghost"
-                            onPress={loadEvents}
-                            className="mt-4 block mx-auto"
-                        >
-                            Try Again
-                        </Button>
-                    </div>
-                </CardBody>
-            </Card>
-        );
-    }
-
     return (
         <Card className="max-w-4xl mx-auto">
             <CardHeader className="flex justify-between items-center">
                 <h3 className="text-xl font-semibold">All Events</h3>
-                <Button variant="ghost" onPress={loadEvents} size="sm">
+                <Button
+                    variant="ghost"
+                    onPress={() => onRefresh?.()}
+                    size="sm"
+                    isLoading={isPending}
+                >
                     Refresh
                 </Button>
             </CardHeader>

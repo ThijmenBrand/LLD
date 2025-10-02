@@ -6,7 +6,7 @@ import { Input } from "@heroui/input";
 
 import { Select, SelectItem } from "@heroui/select";
 import { Card, CardBody, CardHeader } from "@heroui/card";
-import { createEvent } from "@/app/lib/events";
+import { createEvent } from "@/app/actions/events";
 import type { CreateEventRequest } from "@/app/lib/types";
 
 interface EventCreationFormProps {

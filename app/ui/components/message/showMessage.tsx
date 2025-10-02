@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
+"use client";
+
+import { useEffect, useState, useCallback } from "react";
 import { getLastMessages } from "./fetchMessage";
 import { useMessageEvent } from "@/app/providers/MessageEventProvider";
-import { Card, CardBody } from "@heroui/card";
 import { Message } from "@/app/lib/types";
 import { useAuth } from "@/app/providers/authProvider";
 
@@ -12,7 +13,7 @@ export default function ShowMessage() {
     const [latestMessages, setMessage] = useState<Message[] | null>(null);
     const { userId } = useAuth();
 
-    const handleMessageFetch = async () => {
+    const handleMessageFetch = useCallback(async () => {
         const latestMessages = await getLastMessages();
         if (!latestMessages) {
             return;
@@ -20,7 +21,7 @@ export default function ShowMessage() {
 
         setMessage(latestMessages);
         localStorage.setItem(CACHE_KEY, JSON.stringify(latestMessages));
-    }
+    }, []);
 
     const formatDate = (date: string) => {
         // If date is less then 1 minute old, return "just now"
@@ -53,7 +54,7 @@ export default function ShowMessage() {
                 setRefreshFlag(false); // Reset the flag after fetching
             });
         }
-    }, [refreshFlag]);
+    }, [refreshFlag, setRefreshFlag, handleMessageFetch]);
 
     useEffect(() => {
         const cached = localStorage.getItem(CACHE_KEY);
@@ -65,7 +66,7 @@ export default function ShowMessage() {
 
     useEffect(() => {
         handleMessageFetch();
-    }, []);
+    }, [handleMessageFetch]);
 
     return (
         <div className='flex flex-col items-center justify-center text-center mt-8 w-full'>
