@@ -1,55 +1,23 @@
-'use client';
-
 import { Card, CardBody } from "@heroui/card"
-import { useMemo, useState, useEffect } from "react";
-import { getTimeUntilNextMeeting } from "./time-convert";
-import { fetchEvents, getNextUpcomingEvent } from "@/app/lib/events";
+import { getNextUpcomingEvent } from "@/app/actions/events";
 import type { Event } from "@/app/lib/types";
 
-export default function ComingUp() {
-    const [events, setEvents] = useState<Event[]>([]);
-    const [loading, setLoading] = useState(true);
-    const [error, setError] = useState<string | null>(null);
+function calculateDaysLeft(eventDate: string): number {
+    const now = new Date();
+    const event = new Date(eventDate);
+    const diff = event.getTime() - now.getTime();
+    return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
+}
 
-    useEffect(() => {
-        async function loadEvents() {
-            try {
-                const eventsData = await fetchEvents();
-                setEvents(eventsData);
-            } catch (err) {
-                setError('Failed to load events');
-                console.error('Error loading events:', err);
-            } finally {
-                setLoading(false);
-            }
-        }
+export default async function ComingUp() {
+    let nextEvent: Event | null = null;
+    let error: string | null = null;
 
-        loadEvents();
-    }, []);
-
-    const nextEvent = useMemo(() => {
-        return getNextUpcomingEvent(events);
-    }, [events]);
-
-    // Calculate days left
-    const daysLeft = useMemo(() => {
-        if (!nextEvent) return 0;
-        const now = new Date();
-        const eventDate = new Date(nextEvent.eventDate);
-        const diff = eventDate.getTime() - now.getTime();
-        return Math.max(0, Math.ceil(diff / (1000 * 60 * 60 * 24)));
-    }, [nextEvent]);
-
-    if (loading) {
-        return (
-            <div className="flex justify-center w-full mt-4">
-                <div className="z-10 flex items-center bg-white rounded-2xl shadow-md px-8 py-6 w-full max-w-2xl">
-                    <div className="flex items-center justify-center w-full">
-                        <span className="text-gray-500">Loading upcoming events...</span>
-                    </div>
-                </div>
-            </div>
-        );
+    try {
+        nextEvent = await getNextUpcomingEvent();
+    } catch (err) {
+        error = 'Failed to load events';
+        console.error('Error loading events:', err);
     }
 
     if (error || !nextEvent) {
@@ -65,6 +33,8 @@ export default function ComingUp() {
             </div>
         );
     }
+
+    const daysLeft = calculateDaysLeft(nextEvent.eventDate);
 
     return (
         <div className="flex justify-center w-full mt-4">

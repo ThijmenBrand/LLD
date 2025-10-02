@@ -3,14 +3,15 @@
 import { useEffect, useMemo, useState } from "react";
 import { Conditional } from "./conditional"
 import { getTimeUntilNextMeeting } from "./comingUp/time-convert";
-import { fetchEvents, getNextUpcomingEvent } from "@/app/lib/events";
 import type { Event } from "@/app/lib/types";
 
-export function Clock() {
+interface ClockProps {
+    nextEvent: Event | null;
+}
+
+export function Clock({ nextEvent }: ClockProps) {
     const [time, setTime] = useState<Date>(new Date());
     const [mounted, setMounted] = useState<boolean>(false);
-    const [events, setEvents] = useState<Event[]>([]);
-    const [loading, setLoading] = useState(true);
 
     useEffect(() => {
         setMounted(true);
@@ -19,25 +20,6 @@ export function Clock() {
         }, 1000);
         return () => clearInterval(interval);
     }, []);
-
-    useEffect(() => {
-        async function loadEvents() {
-            try {
-                const eventsData = await fetchEvents();
-                setEvents(eventsData);
-            } catch (err) {
-                console.error('Error loading events:', err);
-            } finally {
-                setLoading(false);
-            }
-        }
-
-        loadEvents();
-    }, []);
-
-    const nextEvent = useMemo(() => {
-        return getNextUpcomingEvent(events);
-    }, [events]);
 
     const formattedTime = useMemo<{ weeks: number, days: number, hours: number, minutes: number, seconds: number }>(() => {
         if (!mounted || !nextEvent) {
@@ -55,14 +37,6 @@ export function Clock() {
         const eventDate = new Date(nextEvent.eventDate);
         return eventDate.getTime() <= time.getTime();
     }, [nextEvent, time]);
-
-    if (loading) {
-        return (
-            <div className='flex flex-col items-center justify-center mt-4'>
-                <span className='text-gray-500'>Loading events...</span>
-            </div>
-        );
-    }
 
     if (!nextEvent) {
         return (
