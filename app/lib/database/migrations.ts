@@ -54,6 +54,26 @@ export const migrate = async () => {
                 errors++;
             }
         });
+
+        db.run(
+            `
+            CREATE TABLE IF NOT EXISTS events (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                title TEXT NOT NULL,
+                description TEXT,
+                eventDate DATETIME NOT NULL,
+                eventType TEXT DEFAULT 'meeting',
+                isActive INTEGER DEFAULT 1,
+                createdBy TEXT NOT NULL,
+                createdAt TIMESTAMP DEFAULT (datetime('now', 'localtime', '+2 hours')),
+                updatedAt TIMESTAMP DEFAULT (datetime('now', 'localtime', '+2 hours'))
+            );
+            `, (err: Error) => {
+            if (err) {
+                console.error(err.message);
+                errors++;
+            }
+        });
     });
 
     console.log("------------ Migrations finished ------------");

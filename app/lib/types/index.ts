@@ -50,3 +50,30 @@ export type Story = {
   url: string; // URL to the image
   createdAt: string; // ISO date string
 };
+
+export type Event = {
+  id: number;
+  title: string;
+  description?: string;
+  eventDate: string; // ISO date string
+  eventType: 'meeting' | 'milestone' | 'reminder' | 'celebration';
+  isActive: boolean;
+  createdBy: string; // User ID
+  createdAt: string; // ISO date string
+  updatedAt: string; // ISO date string
+};
+
+export type CreateEventRequest = {
+  title: string;
+  description?: string;
+  eventDate: string; // ISO date string
+  eventType: 'meeting' | 'milestone' | 'reminder' | 'celebration';
+};
+
+export type UpdateEventRequest = {
+  title?: string;
+  description?: string;
+  eventDate?: string; // ISO date string
+  eventType?: 'meeting' | 'milestone' | 'reminder' | 'celebration';
+  isActive?: boolean;
+};
