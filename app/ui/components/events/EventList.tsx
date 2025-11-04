@@ -8,31 +8,13 @@ import type { Event } from "@/app/lib/types";
 
 interface EventListProps {
     events: Event[];
+    loading?: boolean;
+    onEventDelete: (eventId: number) => void;
     onRefresh?: () => void;
 }
 
-export default function EventList({ events, onRefresh }: EventListProps) {
-    const [deletingId, setDeletingId] = useState<number | null>(null);
-    const [isPending, startTransition] = useTransition();
-
-    const handleDelete = async (eventId: number) => {
-        if (!confirm('Are you sure you want to delete this event?')) {
-            return;
-        }
-
-        startTransition(async () => {
-            try {
-                setDeletingId(eventId);
-                await deleteEvent(eventId);
-                onRefresh?.();
-            } catch (err) {
-                console.error('Error deleting event:', err);
-                alert('Failed to delete event');
-            } finally {
-                setDeletingId(null);
-            }
-        });
-    }; const formatDate = (dateString: string) => {
+export default function EventList({ events, onRefresh, onEventDelete, loading = false }: EventListProps) {
+    const formatDate = (dateString: string) => {
         const date = new Date(dateString);
         return date.toLocaleDateString('en-US', {
             weekday: 'short',
@@ -66,7 +48,7 @@ export default function EventList({ events, onRefresh }: EventListProps) {
                     variant="ghost"
                     onPress={() => onRefresh?.()}
                     size="sm"
-                    isLoading={isPending}
+                    isLoading={loading}
                 >
                     Refresh
                 </Button>
@@ -117,9 +99,9 @@ export default function EventList({ events, onRefresh }: EventListProps) {
                                             color="danger"
                                             variant="ghost"
                                             size="sm"
-                                            onPress={() => handleDelete(event.id)}
-                                            isLoading={deletingId === event.id}
-                                            disabled={deletingId !== null}
+                                            onPress={() => onEventDelete(event.id)}
+                                            isLoading={loading}
+                                            disabled={loading}
                                         >
                                             Delete
                                         </Button>
@@ -130,6 +112,6 @@ export default function EventList({ events, onRefresh }: EventListProps) {
                     </div>
                 )}
             </CardBody>
-        </Card>
+        </Card >
     );
 }
