@@ -16,10 +16,6 @@ export async function deleteEvent(id: number): Promise<void> {
         throw new Error("Event not found");
     }
 
-    if (existingEvent.createdBy !== userId) {
-        throw new Error("Permission denied");
-    }
-
     const query = `
         UPDATE events 
         SET isActive = 0, updatedAt = datetime('now', 'localtime', '+2 hours') 

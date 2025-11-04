@@ -1,6 +1,6 @@
 "use client";
 
-import { createEvent, getEvents } from "@/app/events/actions";
+import { createEvent, deleteEvent, getEvents } from "@/app/events/actions";
 import type { CreateEventRequest, Event } from "@/app/lib/types";
 import EventList from "../ui/components/events/EventList";
 import { useCallback, useEffect, useState } from "react";
@@ -12,7 +12,7 @@ const CACHE_KEY = 'events_cache';
 export default function EventsPage() {
     const [latestEvents, setEvents] = useState<Event[] | null>(null);
     const [showCreateForm, setShowCreateForm] = useState(false);
-    const [creatingEvent, setCreatingEvent] = useState(false);
+    const [loading, setLoading] = useState(false);
 
     const handleEventsFetch = useCallback(async () => {
         const events = await getEvents();
@@ -25,13 +25,37 @@ export default function EventsPage() {
     }, []);
 
     const handleCreateEvent = async (data: CreateEventRequest) => {
-        setCreatingEvent(true);
+        setLoading(true);
 
-        await createEvent(data);
+        try {
+            await createEvent(data);
+        } catch (error) {
+            console.error('Error creating event:', error);
+            alert('Failed to create event');
+            return;
+        } finally {
+            setLoading(false);
+        }
 
-        setCreatingEvent(false);
         setShowCreateForm(false);
         handleEventsFetch();
+    }
+
+    const handleDeleteEvent = async (eventId: number) => {
+        if (!confirm('Are you sure you want to delete this event?')) {
+            return;
+        }
+
+        setLoading(true);
+        try {
+            await deleteEvent(eventId);
+            handleEventsFetch();
+        } catch (error) {
+            console.error('Error deleting event:', error);
+            alert('Failed to delete event');
+        } finally {
+            setLoading(false);
+        }
     }
 
     const events = latestEvents ?? [];
@@ -52,7 +76,12 @@ export default function EventsPage() {
         <div className="container mx-auto px-4 py-8 space-y-8">
             {/* Header */}
             <div className="text-center">
-                <h1 className="text-3xl font-bold text-gray-900 mb-4">Event Management</h1>
+                <div className="flex items-center justify-center gap-4 mb-4">
+                    <Button color="secondary" onPress={() => (window.location.href = '/')}>
+                        ← Back to Home
+                    </Button>
+                    <h1 className="text-3xl font-bold text-gray-900">Event Management</h1>
+                </div>
                 <p className="text-gray-600 mb-6">
                     Create and manage your events for countdowns and reminders
                 </p>
@@ -74,13 +103,13 @@ export default function EventsPage() {
                     <EventCreationForm
                         onCreateEvent={handleCreateEvent}
                         onCancel={() => setShowCreateForm(false)}
-                        loading={creatingEvent}
+                        loading={loading}
                     />
                 </div>
             )}
 
             {/* Events List */}
-            <EventList events={events} onRefresh={handleEventsFetch} />
+            <EventList events={events} onRefresh={handleEventsFetch} onEventDelete={handleDeleteEvent} />
         </div>
     );
 }
