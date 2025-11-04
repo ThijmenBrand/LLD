@@ -2,8 +2,8 @@
 
 import { db } from "@/app/lib/database";
 import { Event, UpdateEventRequest } from "@/app/lib/types";
-import { getUser } from "../auth";
 import { getEventById } from "./get-events-action";
+import { getUser } from "@/app/actions/auth";
 
 export async function updateEvent(id: number, eventData: UpdateEventRequest): Promise<Event> {
     const userId = await getUser();

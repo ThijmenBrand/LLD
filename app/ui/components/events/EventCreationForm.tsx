@@ -6,12 +6,13 @@ import { Input } from "@heroui/input";
 
 import { Select, SelectItem } from "@heroui/select";
 import { Card, CardBody, CardHeader } from "@heroui/card";
-import { createEvent } from "@/app/actions/events";
+import { createEvent } from "@/app/events/actions";
 import type { CreateEventRequest } from "@/app/lib/types";
 
 interface EventCreationFormProps {
-    onEventCreated?: () => void;
+    onCreateEvent: (event: CreateEventRequest) => void;
     onCancel?: () => void;
+    loading?: boolean;
 }
 
 const eventTypes = [
@@ -21,7 +22,7 @@ const eventTypes = [
     { value: 'celebration', label: 'Celebration' },
 ] as const;
 
-export default function EventCreationForm({ onEventCreated, onCancel }: EventCreationFormProps) {
+export default function EventCreationForm({ onCreateEvent, onCancel, loading = false }: EventCreationFormProps) {
     const [formData, setFormData] = useState<CreateEventRequest>({
         title: '',
         description: '',
@@ -29,7 +30,6 @@ export default function EventCreationForm({ onEventCreated, onCancel }: EventCre
         eventType: 'meeting'
     });
 
-    const [loading, setLoading] = useState(false);
     const [error, setError] = useState<string | null>(null);
 
     const handleInputChange = (field: keyof CreateEventRequest) => (
@@ -58,26 +58,14 @@ export default function EventCreationForm({ onEventCreated, onCancel }: EventCre
             return;
         }
 
-        setLoading(true);
+        if (!formData.eventType) {
+            setError('Event type is required');
+            return;
+        }
+
         setError(null);
 
-        try {
-            await createEvent(formData);
-
-            // Reset form
-            setFormData({
-                title: '',
-                description: '',
-                eventDate: '',
-                eventType: 'meeting'
-            });
-
-            onEventCreated?.();
-        } catch (err) {
-            setError(err instanceof Error ? err.message : 'Failed to create event');
-        } finally {
-            setLoading(false);
-        }
+        onCreateEvent(formData);
     };
 
     return (

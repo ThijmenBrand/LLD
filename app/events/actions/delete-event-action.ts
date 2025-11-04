@@ -1,7 +1,7 @@
 "use server";
 
 import { db } from "@/app/lib/database";
-import { getUser } from "../auth";
+import { getUser } from "../../actions/auth";
 import { getEventById } from "./get-events-action";
 
 export async function deleteEvent(id: number): Promise<void> {

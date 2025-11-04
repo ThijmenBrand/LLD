@@ -1,5 +1,5 @@
 import { Card, CardBody } from "@heroui/card"
-import { getNextUpcomingEvent } from "@/app/actions/events";
+import { getNextUpcomingEvent } from "@/app/events/actions";
 import type { Event } from "@/app/lib/types";
 
 function calculateDaysLeft(eventDate: string): number {

@@ -1,5 +1,5 @@
 import { Clock } from "./clock";
-import { getNextUpcomingEvent } from "@/app/actions/events";
+import { getNextUpcomingEvent } from "@/app/events/actions";
 
 export default async function ClockWrapper() {
     let nextEvent = null;

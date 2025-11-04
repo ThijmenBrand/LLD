@@ -2,7 +2,7 @@
 
 import { db } from "@/app/lib/database";
 import { Event, CreateEventRequest } from "@/app/lib/types";
-import { getUser } from "../auth";
+import { getUser } from "../../actions/auth";
 import { getEventById } from "./get-events-action";
 
 export async function createEvent(eventData: CreateEventRequest): Promise<Event> {
