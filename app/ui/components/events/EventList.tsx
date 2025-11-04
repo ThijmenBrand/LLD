@@ -3,7 +3,7 @@
 import { useState, useTransition } from "react";
 import { Button } from "@heroui/button";
 import { Card, CardBody, CardHeader } from "@heroui/card";
-import { deleteEvent } from "@/app/actions/events";
+import { deleteEvent } from "@/app/events/actions";
 import type { Event } from "@/app/lib/types";
 
 interface EventListProps {
