@@ -25,25 +25,14 @@ export const viewport: Viewport = {
   themeColor: "rgb(207, 250, 254)",
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html suppressHydrationWarning lang="en">
       <head />
-      <body
-        className={clsx(
-          "h-dvh text-foreground bg-background font-sans antialiased",
-          fontSans.variable,
-        )}
-      >
+      <body className={clsx("h-dvh text-foreground bg-background font-sans antialiased", fontSans.variable)}>
         <AuthProvider>
           <Providers themeProps={{ attribute: "class", defaultTheme: "light" }}>
-            <MessageEventProvider>
-              {children}
-            </MessageEventProvider>
+            <MessageEventProvider>{children}</MessageEventProvider>
           </Providers>
         </AuthProvider>
       </body>
