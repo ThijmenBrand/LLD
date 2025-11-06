@@ -93,12 +93,14 @@ export default function WidgetPage() {
 
               {/* number in center */}
               <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                <span className="text-base font-semibold leading-none">{daysLeft}</span>
+                <span className="text-xl font-semibold leading-none">{daysLeft}</span>
               </div>
             </div>
             {/* label next to the small widget (truncated like in the screenshot) */}
-            <div className="max-w-[120px] overflow-hidden">
-              <div className="text-xs font-medium text-white truncate whitespace-nowrap">{truncatedTitle(10, comingUpEvent?.title)}</div>
+            <div className="max-w-[120px] overflow-hidden mt-2">
+              <div>
+                <p className="text-[10px] font-medium text-white truncate whitespace-nowrap">{truncatedTitle(15, comingUpEvent?.title)}</p>
+              </div>
             </div>
           </div>
         </div>
